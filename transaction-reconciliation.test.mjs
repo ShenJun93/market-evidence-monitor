@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+import {deriveReconciliation,verifyReconciliation} from './transaction-reconciliation.mjs';
+const mint='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',program='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',sig='2'.repeat(88);
+const a={mint,slot:10,decimals:6,amount:'90071992547409931'},b={...a,slot:20,amount:'90071992547409930'};
+const rec=(id,method,params,result)=>{const raw=JSON.stringify({jsonrpc:'2.0',id,result});return {request:{jsonrpc:'2.0',id,method,params},httpStatus:200,receivedAt:'2026-01-01T00:00:00Z',raw,sha256:createHash('sha256').update(raw).digest('hex')};};
+const make=(opts={})=>[rec(1,'getSignaturesForAddress',[mint,{limit:1000,commitment:'finalized'}],[{slot:15,signature:sig,err:null},{slot:opts.oldest??10,signature:'3'.repeat(88),err:null}]),rec(2,'getTransaction',[sig,{encoding:'jsonParsed',commitment:'finalized',maxSupportedTransactionVersion:1}],{slot:opts.slot??15,meta:{err:opts.err??null,innerInstructions:opts.inner===null?null:[]},transaction:{signatures:[sig],message:{instructions:[{programId:program,parsed:{type:'burn',info:{mint:opts.mint??mint,amount:opts.amount??'1'}}}]}}})];
+test('exact atomic reduction reconciled within bounded scan',()=>{const v=deriveReconciliation(a,b,make());assert.equal(v.assessment,'observed_reduction_reconciled');assert.equal(v.summary.netBurnAtomic,'1');});
+test('wrong mint or amount never reconciles',()=>{for(const o of [{mint:'other'},{amount:'2'}])assert.equal(deriveReconciliation(a,b,make(o)).assessment,'bounded_scan_no_exact_reduction_match');});
+test('missing inner instructions cannot yield reconciled status',()=>assert.equal(deriveReconciliation(a,b,make({inner:null})).assessment,'incomplete_scan'));
+test('invalid transaction or failed tx rejected',()=>{for(const o of [{slot:16},{err:{failure:1}}])assert.throws(()=>deriveReconciliation(a,b,make(o)));});
+test('changed hash, request, missing transaction rejected',()=>{const x=make();x[1].raw+=' ';assert.throws(()=>deriveReconciliation(a,b,x),/hash/);const y=make();y[1].request.params[0]='bad';assert.throws(()=>deriveReconciliation(a,b,y),/Request/);assert.throws(()=>deriveReconciliation(a,b,make().slice(0,1)),/Incomplete/);});
+test('incompatible supply interval and invalid receipts rejected',()=>{assert.throws(()=>deriveReconciliation(a,{...b,decimals:5},make()));assert.throws(()=>deriveReconciliation(a,{...b,slot:10},make()));assert.equal(verifyReconciliation({}, {}, {}).ok,false);});

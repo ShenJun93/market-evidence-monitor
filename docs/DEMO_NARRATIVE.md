@@ -40,3 +40,6 @@ Refreshed actual offline browser recording (35.56 seconds source), current Evide
 Private local file: qa-local/video-p78/market-evidence-monitor-p78.mp4
 SHA-256: b67d61628a6ce2c27f7ecde00a5fb7809be7147870e2111471527bc22bd60b03
 Recording script: record_release_demo.py. Local rendering materials are ignored. Supersedes P75 candidate for review; not uploaded.
+
+## P85 V3 candidate
+The 42-second interaction recording was rejected because timing marks exceeded recorded duration and captions were too fast. V3 uses seven actual offline browser screenshots and one explanatory closing slide, with longer English captions. 81 seconds, 1920x1080 H.264, 10 fps, no narration. Synthetic download replay and full decode passed; source contact sheet reviewed. No actual market quantities or raw receipts in the video. Closing slide held longer than the intended schedule. Local file: qa-local/video-p85c/market-evidence-monitor-p85-v3.mp4. SHA-256: 8fd7a1e5b90dcf2868120e3a408cfeebf7e39dbf52911740065a13f546eb2e93. Not uploaded; final playback review outstanding.

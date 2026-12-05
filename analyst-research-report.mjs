@@ -1,0 +1,18 @@
+import {analyzeCohort} from './analyst-cohort-report.mjs';
+import {pathToFileURL} from 'node:url';
+export function renderResearch(r){
+ const n=r.total,m=r.magnitude,dirs=m.directions,b=m.bands;
+ const cell=(x,k)=>x[k]??0;
+ const lines=['# Long-tail supply: observed differences are not verified errors','','PRIVATE RESEARCH — sharing rights not established. Do not redistribute.','','Discovery completed: '+r.capturedAt+' | Protocol: '+r.protocol,'','## What was observed','','Captured '+n.captured+' of '+n.selected+' preselected distinct base mints; '+n.failed+' failed and '+n.notAttempted+' were not attempted. All captured bundles replayed locally.','', '| Pool reserve band | Selected | Captured | Arithmetic difference | Arithmetic equality | Comparability unverified |','|---|---:|---:|---:|---:|---:|'];
+ for(const k of ['A','B']){const g=r.groups[k];lines.push('| '+k+' | '+g.selected+' | '+g.captured+' | '+cell(g.observedComparisons,'difference')+' | '+cell(g.observedComparisons,'match')+' | '+cell(g.captureAssessments,'unverified_comparability')+' |');}
+ lines.push('','## Direction and magnitude','','Analyst higher: '+cell(dirs,'analyst_higher')+'; RPC higher: '+cell(dirs,'rpc_higher')+'; equal: '+cell(dirs,'equal')+'; not assessed: '+cell(dirs,'not_assessed')+'.','','Absolute relative difference uses finalized RPC supply as arithmetic denominator, not a statement of ground truth. Exact integer thresholds; zero RPC baseline separated.','','| Absolute relative difference | Cases |','|---|---:|');
+ for(const [k,label] of [['equal','Equal'],['under_1pct','Greater than zero, below 1%'],['1_to_under_10pct','1% to below 10%'],['10_to_under_100pct','10% to below 100%'],['100pct_or_more','100% or more'],['zero_rpc_baseline','Zero RPC baseline'],['not_assessed','Not assessed']])lines.push('| '+label+' | '+cell(b,k)+' |');
+ lines.push('','Analyst amount strictly above 10x RPC amount: '+m.analystOver10x+'. These are descriptive leads, not verified anomalies.','','## Follow-up cases','','Case IDs refer to frozen selection order, not token identifiers. Cases are selected by the post-capture >10x threshold, not a prespecified hypothesis test.','','| Case | Band | Context planned | RPC slot alignment |','|---|---|---|---|');
+ for(const c of m.cases)lines.push('| '+c.caseId+' | '+c.group+' | '+(c.contextPlanned?'Yes':'No')+' | '+(c.alignment??'Not planned')+' |');
+ lines.push('','## Method and limitations','','CoinGecko Analyst Megafilter: two pages per band; volume-ranked convenience sample, FDV $10k–$1m and 24h volume >= $1k. A: pool reserve $1k–<$10k; B: $10k–$100k. Freeze selection; no replacements. Compare Analyst onchain token supply with finalized Solana getTokenSupply. Mint and public pool context planned for '+n.contextPlanned+' cases only.','',''+r.caveats.map(x=>'- '+x).join('\n'),'- Provider update time and supply methodology equivalence remain unestablished; no error rate or market-wide estimate.','- Case magnitudes are descriptive, not evidence of cause or investment merit.','','Sources: https://docs.coingecko.com/reference/pools-megafilter ; https://solana.com/docs/rpc/http/gettokensupply','','Reproduce locally: node analyst-research-report.mjs <cohort-directory>. No API requests. No raw provider response or mint identifier embedded.','');
+ return lines.join('\n');
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ try{if(process.argv.length!==3)throw Error('One cohort directory required');console.log(renderResearch(await analyzeCohort(process.argv[2])));}
+ catch{console.error('Research report refused: incomplete or inconsistent local evidence.');process.exitCode=1;}
+}

@@ -16,6 +16,15 @@ with sync_playwright() as p:
             page.on('request',lambda r:network.append(r.url) if r.url.startswith(('http:','https:')) else None)
             page.goto((root/'public-demo/index.html').as_uri())
             expect(page.locator('#empty')).to_be_visible()
+            for i,heading in enumerate(['Freeze a pool-ranked token sample','Compare quantities without asserting equivalence','Check a later finalized RPC observation','Reconcile the observed reduction']):
+                page.locator(f'[data-wf="{i}"]').click()
+                expect(page.locator(f'[data-wf-panel="{i}"]')).to_be_visible()
+                expect(page.locator(f'[data-wf-panel="{i}"] h3')).to_have_text(heading)
+                assert page.locator('[data-wf-panel]:visible').count()==1
+                assert page.evaluate('document.documentElement.scrollWidth-innerWidth')<=1
+            expect(page.locator('[data-wf-panel="3"]')).to_contain_text('Unexplained atomic reduction')
+            expect(page.locator('[data-wf-panel="3"]')).to_contain_text('250')
+            page.locator('[data-wf="0"]').click()
             page.locator('#load-demo').click()
             expect(page.locator('#status')).to_have_text('Synthetic demo loaded. Build replay PASS.')
             expect(page.locator('#count')).to_have_text('4')

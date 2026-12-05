@@ -1,9 +1,11 @@
 ﻿import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {demoEntries} from './demo-workspace.mjs';
+import {syntheticWorkflow,workflowMarkup,workflowScript} from './synthetic-workflow.mjs';
 const read=async f=>(await readFile(new URL(f,import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 const html=await read('./live.html'),model=await read('./workspace.mjs');
 const must=(s,a,b)=>{if(!s.includes(a))throw Error('Missing static build anchor: '+a.slice(0,60));return s.replace(a,b);};
 const entries=await demoEntries();
+const workflow=syntheticWorkflow();
 let markup=html.split('<script type="module">')[0].replace(/ src="data:image\/png;base64,[A-Za-z0-9+/=]+"/g,'');
 const source=html.split('<script type="module">')[1];
 if(!source||!markup.includes('id="result"'))throw Error('Invalid workspace template');
@@ -20,13 +22,14 @@ markup=markup.slice(0,i)+markup.slice(j);
 markup=must(markup,'Capture a mint or explore a verified synthetic case.','Explore a build-verified synthetic case.');
 markup=must(markup,'Up to 12 captures in this tab. Reloading clears them.','Four synthetic observations. Select an entry to inspect its evidence.');
 markup=must(markup,'Local receipt replay passed. This checks consistency, not independent provider authenticity.','Example receipt replay passed during the build. This checks consistency, not independent provider authenticity.');
+markup=must(markup,'<div class="workspace">',workflowMarkup(workflow)+'<div class="workspace">');
 const head=source.slice(source.indexOf('const el=id'),source.indexOf("el('import-file').addEventListener"));
 const downloads=source.slice(source.indexOf("el('download').addEventListener"),source.indexOf('</script>'));
 if(!head.startsWith('const el=id')||!downloads.startsWith("el('download')"))throw Error('Missing script anchors');
 const json=JSON.stringify(entries).replace(/</g,'\\u003c');
 const js=model.replace(/\bexport function/g,'function')+'\n'+head+'\n'+
  'const examples='+json+';\n'+
- "el('load-demo').addEventListener('click',()=>{entries=[];let selected;for(const item of examples){const a=insertObservation(entries,item);entries=a.entries;selected=a.selected;}showCapture(selected);drawHistory();el('run').disabled=false;el('status').textContent='Synthetic demo loaded. Build replay PASS.';});\n"+downloads;
+ "el('load-demo').addEventListener('click',()=>{entries=[];let selected;for(const item of examples){const a=insertObservation(entries,item);entries=a.entries;selected=a.selected;}showCapture(selected);drawHistory();el('run').disabled=false;el('status').textContent='Synthetic demo loaded. Build replay PASS.';});\n"+downloads+'\n'+workflowScript;
 if(/\bfetch\s*\(|COINGECKO_API_KEY|pro-api\.coingecko\.com/.test(js))throw Error('Unexpected live dependency');
 await mkdir(new URL('./public-demo/',import.meta.url),{recursive:true});
 await writeFile(new URL('./public-demo/index.html',import.meta.url),markup+'<script>'+js+'</script></body></html>\n<!--\n'+(await read('./LICENSE')).trim()+'\n-->\n','utf8');

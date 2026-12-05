@@ -1,6 +1,8 @@
 ﻿import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,readdir,rm,writeFile} from 'node:fs/promises';
+import {analyzeCohort} from './analyst-cohort-report.mjs';
+import {renderResearch} from './analyst-research-report.mjs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {planWaves,runCohort} from './analyst-cohort.mjs';
@@ -36,5 +38,20 @@ test('mock transport: real verifier, private plan and failure denominator',async
  const files=await readdir(r.directory);for(const f of files)assert.ok(!(await readFile(join(r.directory,f),'utf8')).includes(key));
  const summary=JSON.parse(await readFile(join(r.directory,'summary.json'),'utf8'));assert.equal(summary.rows[1].reason,'rate_limited');assert.equal(summary.rows[2].status,'not_attempted');
  assert.equal(discoveries,4);assert.equal(marketCalls,2);
+ const report=await analyzeCohort(r.directory);
+ assert.deepEqual(report.total,{selected:3,captured:1,failed:1,notAttempted:1,contextPlanned:3});
+ assert.equal(report.groups.A.captured,1);assert.equal(report.groups.B.notAttempted,1);
+ assert.equal(report.groups.A.observedComparisons.match,1);
+ assert.deepEqual(report.magnitude.directions,{equal:1});
+ const narrative=renderResearch(report);
+ assert.ok(narrative.includes('PRIVATE RESEARCH'));
+ assert.ok(narrative.includes('Captured 1 of 3'));
+ assert.ok(!narrative.includes(address(1))&&!narrative.includes(key));
+ await writeFile(join(r.directory,'summary.json'),JSON.stringify({...summary,captured:2}));
+ await assert.rejects(analyzeCohort(r.directory),/Summary mismatch/);
+ await writeFile(join(r.directory,'summary.json'),JSON.stringify(summary));
+ const row=JSON.parse(await readFile(join(r.directory,'row-1.json'),'utf8'));
+ await writeFile(join(r.directory,'row-1.json'),JSON.stringify({...row,comparison:'difference'}));
+ await assert.rejects(analyzeCohort(r.directory),/Row replay mismatch/);
  }finally{await rm(root,{recursive:true,force:true});}
 });

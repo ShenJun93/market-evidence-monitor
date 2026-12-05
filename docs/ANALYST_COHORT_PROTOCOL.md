@@ -12,3 +12,5 @@ Objective: evaluate supply-comparison coverage and evidence limitations across a
 - No key or real response in Git. The launcher accepts one hidden key input, restores the previous process environment on exit and does not persist the key. The CLI prints only progress counts and final summary counts.
 
 Mock-contract validation only at P81. The real Megafilter entitlement, response shapes/coverage, actual credit consumption and cohort outcomes remain unverified. P70 proved a different Analyst endpoint, not this one. Public source/demo remain unchanged until actual validation and data-rights review.
+
+P82 update: authenticated Megafilter and bounded cohort capture exercised successfully in private local research; all selected receipts replayed. P83 adds offline report and follow-up verification; see ANALYST_RESEARCH_REPORT.md and TRANSACTION_RECONCILIATION.md. No actual values or aggregates are authorized for publication by these checks.

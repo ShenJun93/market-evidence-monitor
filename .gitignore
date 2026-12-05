@@ -6,3 +6,5 @@ node_modules/
 receipt-*.json
 report.html
 qa-local/
+__pycache__/
+*.pyc
