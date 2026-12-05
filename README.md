@@ -52,3 +52,7 @@ Run node build-public-demo.mjs and open public-demo/index.html. This is an inter
 ![Mobile synthetic demonstration](docs/screenshots/synthetic-mobile.png)
 
 See docs/SUBMISSION_READINESS.md for the outstanding publication gates and video storyboard.
+
+## License
+
+Original project code, documentation and synthetic examples are MIT licensed. Third-party assets, trademarks and provider data are excluded. See LICENSE, NOTICE.md and docs/THIRD_PARTY_BRAND.md. Public source availability does not grant permission to redistribute API responses. The hosted synthetic viewer is not a live market feed.
