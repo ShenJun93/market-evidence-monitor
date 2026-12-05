@@ -4,6 +4,17 @@ A research workspace for checking Solana supply-related claims before publishing
 
 [Open the interactive synthetic demo](https://shenjun93.github.io/market-evidence-monitor/) — no key, wallet, or live provider requests. For actual market observations, run the local capture application below.
 
+## Long Tail Hackathon — new feature built from 1 December 2026
+
+This entry is the **Analyst cohort research and transaction-reconciliation workflow**, developed on 5 December 2026 on top of the existing Market Evidence Monitor research workspace. The earlier workspace is the foundation, not the claim of new hackathon work. The public release was derived from an earlier private research checkpoint, so its first public commit alone is not evidence of the precursor's creation date.
+
+- Baseline: [a46e78c](https://github.com/ShenJun93/market-evidence-monitor/tree/a46e78ce19752272c570104a0ff75b6916f2842c).
+- New feature: [5c69e05](https://github.com/ShenJun93/market-evidence-monitor/commit/5c69e0595a3c2c14978ee62928a706c10079d93c) adds Analyst Megafilter discovery, frozen sample selection and bounded cohort capture; [e9ea68d](https://github.com/ShenJun93/market-evidence-monitor/commit/e9ea68da5de07aff6a21e6c8063d2a00392cb4ff) adds cohort replay, research reporting, RPC follow-up, transaction reconciliation and an interactive synthetic walkthrough.
+- [Review the feature diff](https://github.com/ShenJun93/market-evidence-monitor/compare/a46e78c...e9ea68d).
+- Judge workflow: open the guided synthetic demo; then follow the cohort CLI and report instructions below to run a real local investigation with your own authorized API access. The transaction reconciliation CLI validates saved bounded RPC history; the hosted walkthrough demonstrates the arithmetic using invented data.
+
+The new workflow is a distinct batch-research capability, not a claim that all earlier workspace code was newly written during the event. Local live capture and replay have been exercised. No actual provider figures, raw responses or credentials are included in the public demonstration.
+
 ## Setup
 
 Requires Node.js 24+. No npm dependencies.
