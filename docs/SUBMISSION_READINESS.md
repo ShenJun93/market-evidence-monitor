@@ -21,3 +21,7 @@ Track: Analytics, Data & Media. Official listing: https://superteam.fun/earn/lis
 130–150s: Reproduce from README, explain who benefits, and close with source links and remaining limits.
 
 No claim of independent validation by users or of top-three probability. Demo replays its examples at build time, not against live market data. This file is a local release checklist; not submission approval.
+
+## P73 update
+
+See DEMO_NARRATIVE.md. The local 106-second captioned preview passed render, decode and contact-sheet review. A final video still needs approval and accessible hosting. No publication, external upload or submission has occurred. The grant-specific terms and attribution treatment for any real-data public display remain unresolved; synthetic-only output is deliberately separate.
