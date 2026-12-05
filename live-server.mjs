@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {capturePublic,validMint} from './live-capture.mjs';
 import {captureAnalyst} from './analyst-capture.mjs';
-import {evidenceCard} from './evidence-card.mjs';import {verifyBundle} from './bundle.mjs';import {verify} from './replay.mjs';import {captureContext,captureMint,capturePools} from './live-context.mjs';import {createBudgetFetch,failureCode} from './provider-budget.mjs';
+import {demoEntries} from './demo-workspace.mjs';import {evidenceCard} from './evidence-card.mjs';import {verifyBundle} from './bundle.mjs';import {verify} from './replay.mjs';import {captureContext,captureMint,capturePools} from './live-context.mjs';import {createBudgetFetch,failureCode} from './provider-budget.mjs';
 const page=await readFile(new URL('./live.html',import.meta.url));
 const security={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};
 export function makeServer({publicCapture,analystCapture,analystEnabled=Boolean(process.env.COINGECKO_API_KEY),cooldownMs=2000,contextCapture}={}){
@@ -14,6 +14,7 @@ export function makeServer({publicCapture,analystCapture,analystEnabled=Boolean(
  if(req.headers.host!==host)return send(403,{error:'Local host required'});
  if(req.method==='GET'&&req.url==='/workspace.mjs')return send(200,await readFile(new URL('./workspace.mjs',import.meta.url)),'text/javascript; charset=utf-8');if(req.method==='GET'&&req.url==='/')return send(200,page,'text/html; charset=utf-8');
  if(req.method==='GET'&&req.url==='/demo'){try{return send(200,await readFile(new URL('./report.html',import.meta.url)),'text/html; charset=utf-8');}catch{return send(404,{error:'Generate offline report first'});}}
+ if(req.method==='GET'&&req.url==='/api/demo'){try{return send(200,{entries:await demoEntries()});}catch{return send(500,{error:'Synthetic demo unavailable'});}}
  if(req.method==='GET'&&req.url==='/api/status')return send(200,{analystEnabled});
  if(req.method!=='POST'||!['/api/capture','/api/import'].includes(req.url))return send(404,{error:'Not found'});
  if(req.headers.origin!=='http://'+host||req.headers['x-evidence-client']!=='local-ui'||req.headers['content-type']!=='application/json')return send(403,{error:'Same-origin request required'});
