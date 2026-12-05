@@ -1,0 +1,12 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';import {atomic,rpcObservation,geckoObservation,assess} from './pipeline.mjs';
+const mint='fixture',t=1000000,r=rpcObservation({result:{context:{slot:42},value:{amount:'90071992547409931',decimals:6}}},mint,t),g=geckoObservation({data:{id:'solana_fixture',attributes:{address:mint,total_supply:'90071992547409930.0',decimals:6}}},mint,t);
+test('decimal suffix normalized exactly',()=>assert.equal(atomic('90071992547409930.0'),'90071992547409930'));
+test('fractional atomic amount rejected',()=>assert.throws(()=>atomic('1.1')));
+test('numeric raw amount rejected',()=>assert.throws(()=>atomic(90071992547409930)));
+test('provider address checked',()=>assert.throws(()=>geckoObservation({data:{id:'solana_other',attributes:{address:'other'}}},mint,t)));
+test('invalid RPC slot rejected',()=>assert.throws(()=>rpcObservation({result:{value:{amount:'1'}}},mint,t)));
+test('difference never promoted to verified mismatch',()=>{const x=assess(r,g,t);assert.equal(x.status,'unverified_comparability');assert.equal(x.deltaAtomic,'1');});
+test('equal amounts never promoted to verified match',()=>assert.equal(assess(r,{...g,amount:r.amount},t).status,'unverified_comparability'));
+test('stale retrieval rejected',()=>assert.equal(assess(r,g,t+300001).status,'stale_or_future'));
+test('wrong supply scope rejected',()=>assert.equal(assess(r,{...g,kind:'circulating_supply'},t).status,'not_comparable'));
+test('wrong mint rejected',()=>assert.equal(assess(r,{...g,mint:'other'},t).status,'identity_mismatch'));

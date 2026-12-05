@@ -1,0 +1,12 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {parseMint,evaluateMint,derive,requests,verifyMint} from './mint-evidence.mjs';import {NATIVE} from './replay.mjs';
+const mint='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',t=1796430000000,program='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const account={id:1,result:{context:{slot:100},value:{owner:program,executable:false,data:{program:'spl-token',parsed:{type:'mint',info:{isInitialized:true,decimals:6,supply:'90071992547409931',mintAuthority:null,freezeAuthority:mint}}}}}};
+const supply={id:2,result:{context:{slot:100},value:{amount:'90071992547409931',decimals:6}}};
+test('same-slot consistency with exact integers',()=>assert.equal(derive([supply,account],mint,t).assessment.status,'same_slot_consistent'));
+test('same-slot difference detected',()=>{const x=structuredClone(supply);x.result.value.amount='90071992547409930';assert.equal(derive([account,x],mint,t).assessment.status,'same_slot_difference');});
+test('different slots never assert mismatch',()=>{const x=structuredClone(supply);x.result.context.slot++;assert.equal(derive([account,x],mint,t).assessment.status,'different_slots');});
+test('unsupported owner rejected',()=>{const x=structuredClone(account);x.result.value.owner=mint;assert.throws(()=>parseMint(x,mint),/Unsupported/);});
+test('invalid authority rejected',()=>{const x=structuredClone(account);x.result.value.data.parsed.info.mintAuthority='bad';assert.throws(()=>parseMint(x,mint),/Invalid/);});
+test('native excluded',()=>assert.equal(evaluateMint({mint:NATIVE},{mint:NATIVE}).status,'native_mint_excluded'));
+test('duplicate response ids rejected',()=>assert.throws(()=>derive([account,account],mint,t),/batch/));
+test('replay checks request and derived data',()=>{const raw=JSON.stringify([account,supply]),x={source:'solana_rpc',endpoint:'https://api.mainnet-beta.solana.com',mint,request:requests(mint),receivedAt:t,capturedAt:new Date(t).toISOString(),raw,sha256:createHash('sha256').update(raw).digest('hex'),result:derive([account,supply],mint,t)};assert.equal(verifyMint(x),true);assert.equal(verifyMint({...x,request:[]}),false);assert.equal(verifyMint({...x,raw:raw+' '}),false);assert.equal(verifyMint({...x,result:{...x.result,assessment:{status:'same_slot_difference'}}}),false);});

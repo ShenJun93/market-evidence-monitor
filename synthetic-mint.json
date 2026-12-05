@@ -1,0 +1,61 @@
+{
+  "synthetic": true,
+  "source": "solana_rpc",
+  "endpoint": "https://api.mainnet-beta.solana.com",
+  "mint": "11111111111111111111111111111112",
+  "request": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "getAccountInfo",
+      "params": [
+        "11111111111111111111111111111112",
+        {
+          "encoding": "jsonParsed",
+          "commitment": "finalized"
+        }
+      ]
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "getTokenSupply",
+      "params": [
+        "11111111111111111111111111111112",
+        {
+          "commitment": "finalized"
+        }
+      ]
+    }
+  ],
+  "receivedAt": 1767225603000,
+  "capturedAt": "2026-01-01T00:00:03.000Z",
+  "raw": "[{\"id\":1,\"result\":{\"context\":{\"slot\":103},\"value\":{\"owner\":\"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA\",\"executable\":false,\"data\":{\"program\":\"spl-token\",\"parsed\":{\"type\":\"mint\",\"info\":{\"isInitialized\":true,\"decimals\":6,\"supply\":\"980000000\",\"mintAuthority\":null,\"freezeAuthority\":null}}}}}},{\"id\":2,\"result\":{\"context\":{\"slot\":103},\"value\":{\"amount\":\"980000000\",\"decimals\":6}}}]",
+  "sha256": "74488bf6ddea5b8f29f77dc13b355214fb2f6936da86ea4253d1fc3fdc10e5cd",
+  "result": {
+    "account": {
+      "mint": "11111111111111111111111111111112",
+      "slot": 103,
+      "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "decimals": 6,
+      "amount": "980000000",
+      "mintAuthority": null,
+      "freezeAuthority": null
+    },
+    "supply": {
+      "source": "solana_rpc",
+      "network": "solana",
+      "mint": "11111111111111111111111111111112",
+      "kind": "mint_total_supply",
+      "amount": "980000000",
+      "decimals": 6,
+      "observedAt": 1767225603000,
+      "slot": 103,
+      "sourceTime": null
+    },
+    "assessment": {
+      "status": "same_slot_consistent",
+      "slot": 103
+    }
+  }
+}

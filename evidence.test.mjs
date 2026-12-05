@@ -1,0 +1,15 @@
+﻿import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {compareSupply as c} from './evidence.mjs';
+const now=1000000, a={mint:'fixture-mint',network:'solana',kind:'mint_total_supply',amount:'90071992547409930',decimals:6,observedAt:now};
+const run=(b)=>c(a,b,{now});
+test('exact large integer',()=>assert.equal(run({...a}).status,'match'));
+test('one atomic unit difference',()=>assert.deepEqual(run({...a,amount:'90071992547409929'}),{status:'difference',deltaAtomic:'1',decimals:6}));
+test('normalize decimals',()=>assert.equal(run({...a,amount:'900719925474099300',decimals:7}).status,'match'));
+test('reject circulating comparison',()=>assert.equal(run({...a,kind:'circulating_supply'}).status,'not_comparable'));
+test('reject different mint',()=>assert.equal(run({...a,mint:'other'}).status,'identity_mismatch'));
+test('reject different network',()=>assert.equal(run({...a,network:'ethereum'}).status,'identity_mismatch'));
+test('stale observation',()=>assert.equal(run({...a,observedAt:now-300001}).status,'stale_or_future'));
+test('future observation',()=>assert.equal(run({...a,observedAt:now+1}).status,'stale_or_future'));
+test('invalid amount',()=>assert.equal(run({...a,amount:'NaN'}).status,'invalid'));
+test('unavailable source',()=>assert.equal(run(null).status,'unavailable'));

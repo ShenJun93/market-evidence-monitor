@@ -1,0 +1,18 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';
+import {captureAnalyst} from './analyst-capture.mjs';import {verify} from './replay.mjs';import {render} from './report.mjs';
+const mint='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',key='fixture-not-real-secret',now=()=>1796430000000;
+const market={data:{id:'solana_'+mint,attributes:{address:mint,total_supply:'101.0',decimals:6}}};
+const rpc={result:{context:{slot:42},value:{amount:'100',decimals:6}}};
+const fetchImpl=async(url,o)=>{if(url.includes('pro-api.coingecko.com')){assert.equal(o.headers['x-cg-pro-api-key'],key);return Response.json(market);}assert.equal(o.headers['x-cg-pro-api-key'],undefined);assert.equal(JSON.parse(o.body).params[1].commitment,'finalized');return Response.json(rpc);};
+const make=()=>captureAnalyst(mint,{key,now,fetchImpl});
+test('analyst receipt captures and replays with correct source',async()=>{const x=await make();assert.equal(x.g.source,'coingecko_analyst');assert.equal(x.result.deltaAtomic,'-1');assert.equal(x.result.status,'unverified_comparability');assert.equal(verify(x).ok,true);assert.ok(!JSON.stringify(x).includes(key));assert.ok(render([{label:'fixture',receipt:x}]).includes('CoinGecko Analyst reported supply'));});
+test('missing key prevents all network requests',async()=>assert.rejects(captureAnalyst(mint,{key:'',fetchImpl:()=>assert.fail('network called')}),/missing/));
+test('invalid mint prevents all network requests',async()=>assert.rejects(captureAnalyst('../', {key,fetchImpl:()=>assert.fail('network called')}),/Invalid/));
+test('source relabel rejected',async()=>{const x=await make();x.g.source='geckoterminal_public';assert.equal(verify(x).ok,false);});
+test('wrong provider endpoint rejected',async()=>{const x=await make();x.raw.gecko.url='https://example.org/';assert.equal(verify(x).ok,false);});
+test('missing analyst URL rejected',async()=>{const x=await make();delete x.raw.gecko.url;assert.equal(verify(x).ok,false);});
+test('rate limit fails without falling back silently',async()=>assert.rejects(captureAnalyst(mint,{key,now,fetchImpl:async(u,o)=>u.includes('pro-api')?new Response('',{status:429}):fetchImpl(u,o)}),/Analyst HTTP 429/));
+test('RPC failure fails capture',async()=>assert.rejects(captureAnalyst(mint,{key,now,fetchImpl:async(u,o)=>u.includes('pro-api')?fetchImpl(u,o):new Response('',{status:503})}),/RPC HTTP 503/));
+test('RPC transport error sanitized',async()=>assert.rejects(captureAnalyst(mint,{key,now,fetchImpl:async(u,o)=>{if(u.includes('pro-api'))return fetchImpl(u,o);throw Error(key);}}),{message:'RPC request failed'}));
+test('RPC body containing credential rejected before parse',async()=>assert.rejects(captureAnalyst(mint,{key,now,fetchImpl:async(u,o)=>u.includes('pro-api')?fetchImpl(u,o):new Response(key)}),{message:'Credential detected in response'}));
+test('RPC malformed JSON sanitized',async()=>assert.rejects(captureAnalyst(mint,{key,now,fetchImpl:async(u,o)=>u.includes('pro-api')?fetchImpl(u,o):new Response('{"private":"unclosed')}),{message:'Invalid RPC JSON'}));

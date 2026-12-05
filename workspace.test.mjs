@@ -1,0 +1,11 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {comparable,compareCaptures,addCapture} from './workspace.mjs';
+const load=async f=>JSON.parse(await readFile(f,'utf8'));
+const a=await load('synthetic-supply-a1.json'),b=await load('synthetic-supply-a3.json'),j=await load('synthetic-supply-b.json');
+test('same mint/provider delta change remains exact',()=>{const c=compareCaptures(a,b);assert.equal(c.change,(BigInt(b.result.deltaAtomic)-BigInt(a.result.deltaAtomic)).toString());assert.ok(c.elapsedMs>0);});
+test('cross-mint comparison rejected',()=>assert.equal(compareCaptures(a,j),null));
+test('provider switch rejected',()=>assert.equal(comparable(a,{...b,g:{...b.g,source:'coingecko_analyst'}}),false));
+test('unsupported semantics excluded',()=>assert.equal(comparable(a,{...b,result:{status:'not_comparable'}}),false));
+test('session history bounded',()=>{const rows=Array.from({length:12},(_,i)=>i);assert.deepEqual(addCapture(rows,12),Array.from({length:12},(_,i)=>i+1));assert.equal(rows[0],0);});
+test('import order chronological and duplicate capture suppressed',async()=>{const {insertObservation}=await import('./workspace.mjs');const one=insertObservation([{receipt:b}],{receipt:a});assert.deepEqual(one.entries.map(x=>x.receipt),[a,b]);assert.equal(insertObservation(one.entries,{receipt:a}).duplicate,true);});
+test('history bars isolate compatible source and mint',async()=>{const {historyBars}=await import('./workspace.mjs');const bars=historyBars([{receipt:j},{receipt:b},{receipt:a}],{receipt:a});assert.equal(bars.length,2);assert.equal(bars[0].width,100);assert.equal(bars[1].negative,true);});
+test('synthetic and live observations never compared',()=>assert.equal(comparable(a,{...a,synthetic:false}),false));

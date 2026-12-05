@@ -1,0 +1,42 @@
+{
+  "synthetic": true,
+  "capturedAt": "2026-01-01T00:00:01.000Z",
+  "r": {
+    "source": "solana_rpc",
+    "network": "solana",
+    "mint": "So11111111111111111111111111111111111111112",
+    "kind": "mint_total_supply",
+    "amount": "0",
+    "decimals": 9,
+    "observedAt": 1767225601000,
+    "slot": 101,
+    "sourceTime": null
+  },
+  "g": {
+    "source": "geckoterminal_public",
+    "network": "solana",
+    "mint": "So11111111111111111111111111111111111111112",
+    "kind": "reported_total_supply",
+    "amount": "3000000000",
+    "decimals": 9,
+    "observedAt": 1767225601000,
+    "sourceTime": null,
+    "marketCapUsd": null
+  },
+  "result": {
+    "status": "not_comparable",
+    "reason": "native_wrapped_sol_supply_semantics"
+  },
+  "raw": {
+    "rpc": {
+      "raw": "{\"result\":{\"context\":{\"slot\":101},\"value\":{\"amount\":\"0\",\"decimals\":9}}}",
+      "receivedAt": 1767225601000,
+      "sha256": "0aacecc865240de31f0739e52f04168055685396bba100d8702b6a7b9be7d1b4"
+    },
+    "gecko": {
+      "raw": "{\"data\":{\"id\":\"solana_So11111111111111111111111111111111111111112\",\"attributes\":{\"address\":\"So11111111111111111111111111111111111111112\",\"total_supply\":\"3000000000.0\",\"decimals\":9}}}",
+      "receivedAt": 1767225601000,
+      "sha256": "95b6f169188ecdfa89d51fc53cf2f94d01471f50b915513c8f708667bbdb7a6a"
+    }
+  }
+}

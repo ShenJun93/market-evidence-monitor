@@ -1,0 +1,12 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';import {analystToken} from './analyst.mjs';
+const mint='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', key='fixture-not-a-real-key';
+const raw=JSON.stringify({data:{id:`solana_${mint}`,attributes:{address:mint,total_supply:'90071992547409930.0',decimals:6}}});
+test('pro route and header; receipt omits key',async()=>{const x=await analystToken(mint,{key,now:()=>42,fetchImpl:async(u,o)=>{assert.equal(u,`https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${mint}`);assert.equal(o.headers['x-cg-pro-api-key'],key);assert.equal(o.redirect,'error');return new Response(raw);}});assert.equal(x.observation.amount,'90071992547409930');assert.equal(x.observation.source,'coingecko_analyst');assert.equal(x.evidence.receivedAt,42);assert.equal(x.evidence.sha256.length,64);assert.ok(!JSON.stringify(x).includes(key));});
+test('missing key never requests network',async()=>assert.rejects(analystToken(mint,{key:'',fetchImpl:()=>assert.fail('network called')}),/missing/));
+test('invalid mint never requests network',async()=>assert.rejects(analystToken('../other',{key,fetchImpl:()=>assert.fail('network called')}),/Invalid/));
+test('429 response does not leak response body',async()=>assert.rejects(analystToken(mint,{key,fetchImpl:async()=>new Response(key,{status:429})}),{message:'Analyst HTTP 429'}));
+test('transport errors sanitized',async()=>assert.rejects(analystToken(mint,{key,fetchImpl:async()=>{throw Error(key);}}),{message:'Analyst request failed'}));
+test('wrong identity rejected',async()=>assert.rejects(analystToken(mint,{key,fetchImpl:async()=>new Response(raw.replaceAll(mint,'other'))}),/identity mismatch/));
+test('malformed success body never echoes credential',async()=>assert.rejects(analystToken(mint,{key,fetchImpl:async()=>new Response('{"broken":"'+key)}),{message:'Credential detected in response'}));
+test('malformed JSON sanitized',async()=>assert.rejects(analystToken(mint,{key,fetchImpl:async()=>new Response('{"private":"unclosed')}),{message:'Invalid Analyst JSON'}));
+test('response stream errors sanitized',async()=>assert.rejects(analystToken(mint,{key,fetchImpl:async()=>({ok:true,text:async()=>{throw Error(key)}})}),{message:'Analyst response read failed'}));

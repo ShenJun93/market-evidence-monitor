@@ -1,0 +1,10 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {analyzeHistory,historySection,historyFixtures} from './history.mjs';
+const rows=await Promise.all(historyFixtures.map(async f=>JSON.parse(await readFile(f,'utf8'))));
+test('synthetic history exact and chronological',()=>{const h=analyzeHistory([...rows].reverse());assert.equal(h.rows.length,3);assert.equal(h.signReversals,1);assert.equal(h.rows.at(-1).deltaAtomic,'-20000000');assert.equal(h.sourceUpdateTime,'unknown');assert.ok(h.spanMs>0);});
+test('duplicates rejected',()=>assert.throws(()=>analyzeHistory([rows[0],rows[0]]),/Duplicate/));
+test('changed receipt rejected',()=>{const a=structuredClone(rows[0]);a.r.amount='1';assert.throws(()=>analyzeHistory([a]),/Invalid/);});
+test('mixed mint rejected',async()=>{const j=JSON.parse(await readFile('synthetic-supply-b.json','utf8'));assert.throws(()=>analyzeHistory([rows[0],j]),/Mixed/);});
+test('WSOL history excluded',async()=>{const w=JSON.parse(await readFile('synthetic-native.json','utf8'));assert.throws(()=>analyzeHistory([w]),/Unsupported/);});
+test('single snapshot does not invent reversal',()=>assert.equal(analyzeHistory([rows[0]]).signReversals,0));
+test('history report shows exact values and caveat',()=>{const h=historySection(rows);assert.ok(h.includes('-20.000000'));assert.ok(h.includes('Source update time unknown'));assert.ok(h.includes('1 observed sign reversal'));});
+test('invalid history report hides values',()=>assert.ok(historySection([{}]).includes('History evidence rejected')));

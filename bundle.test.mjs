@@ -1,0 +1,11 @@
+﻿import {test} from 'node:test';import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';import {verifyBundle} from './bundle.mjs';import {captureContext} from './live-context.mjs';
+const load=async f=>JSON.parse(await readFile(f,'utf8'));
+const receipt=await load('synthetic-supply-a3.json'),mint=await load('synthetic-mint.json');
+const context=await captureContext(receipt,{mintCapture:async()=>mint,poolCapture:async()=>{throw Error('unavailable')}});
+test('standalone receipt imports',()=>assert.equal(verifyBundle(receipt).ok,true));
+test('partial bundle imports',()=>assert.deepEqual(verifyBundle({receipt,context}).entry,{receipt,context}));
+test('derived alignment tampering rejected',()=>assert.equal(verifyBundle({receipt,context:{...context,alignment:'same_rpc_slot'}}).ok,false));
+test('different mint rejected',()=>assert.equal(verifyBundle({receipt,context:{...context,mint:'wrong'}}).ok,false));
+test('tampered raw data rejected',()=>assert.equal(verifyBundle({...receipt,raw:{...receipt.raw,rpc:{...receipt.raw.rpc,sha256:'bad'}}}).ok,false));
+test('malformed input rejected',()=>{for(const x of [null,{},[],{receipt:null}])assert.equal(verifyBundle(x).ok,false)});

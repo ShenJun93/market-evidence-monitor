@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "source": "geckoterminal_public",
+  "mint": "11111111111111111111111111111113",
+  "page": 1,
+  "url": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/11111111111111111111111111111113/pools?page=1",
+  "capturedAt": "2026-01-01T00:00:03.000Z",
+  "raw": "{\"data\":[{\"id\":\"solana_demo-pool-a\",\"attributes\":{\"address\":\"demo-pool-a\",\"reserve_in_usd\":\"7500\",\"volume_usd\":{\"h24\":\"15000\"}},\"relationships\":{\"base_token\":{\"data\":{\"id\":\"solana_11111111111111111111111111111113\"}},\"quote_token\":{\"data\":{\"id\":\"solana_11111111111111111111111111111112\"}},\"dex\":{\"data\":{\"id\":\"demo-dex-a\"}}}},{\"id\":\"solana_demo-pool-b\",\"attributes\":{\"address\":\"demo-pool-b\",\"reserve_in_usd\":\"2500\",\"volume_usd\":{\"h24\":\"5000\"}},\"relationships\":{\"base_token\":{\"data\":{\"id\":\"solana_11111111111111111111111111111113\"}},\"quote_token\":{\"data\":{\"id\":\"solana_11111111111111111111111111111112\"}},\"dex\":{\"data\":{\"id\":\"demo-dex-b\"}}}}]}",
+  "sha256": "ce64c5be64da1bcb56d65520698a9d60a5161d974143ff4907d03d3ae5a3f40a",
+  "result": {
+    "scope": "single_ranked_page_not_market_total",
+    "returned": 2,
+    "accepted": 2,
+    "rejected": 0,
+    "missingReserve": 0,
+    "missingVolume": 0,
+    "reserveUsd": "10000",
+    "volume24hUsd": "20000",
+    "pairedPools": 2,
+    "pairedVolumeToReserveBps": "20000",
+    "dexShares": [
+      {
+        "name": "demo-dex-a",
+        "reserveUsd": "7500",
+        "shareBps": "7500"
+      },
+      {
+        "name": "demo-dex-b",
+        "reserveUsd": "2500",
+        "shareBps": "2500"
+      }
+    ]
+  }
+}
