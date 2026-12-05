@@ -1,6 +1,6 @@
 ﻿import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {demoEntries} from './demo-workspace.mjs';
-const read=f=>readFile(new URL(f,import.meta.url),'utf8');
+const read=async f=>(await readFile(new URL(f,import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 const html=await read('./live.html'),model=await read('./workspace.mjs');
 const must=(s,a,b)=>{if(!s.includes(a))throw Error('Missing static build anchor: '+a.slice(0,60));return s.replace(a,b);};
 const entries=await demoEntries();
