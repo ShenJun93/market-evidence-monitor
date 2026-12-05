@@ -28,3 +28,6 @@ See DEMO_NARRATIVE.md. The local 106-second captioned preview passed render, dec
 
 ## P74 update
 Publication preflight: see PUBLICATION_GATE.md. Gitleaks history scan, fixture regeneration, deterministic standalone artifact and two-file Pages staging passed locally. Owner license decision and grant-specific attribution/data rights still pending. No publication. Video preview remains a still-frame walkthrough.
+
+## P75 update
+Interaction video candidate rendered and verified locally (87.42 seconds). See DEMO_NARRATIVE.md. No upload or submission; licensing/attribution and public links are outstanding.

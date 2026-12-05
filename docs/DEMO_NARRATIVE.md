@@ -28,3 +28,9 @@ P73 rendered a 106-second, 1920x1080 H.264, caption-only MP4. Six real synthetic
 
 Local-only artifacts are in ignored qa-local/video-p73/ (MP4, source screenshots, contact sheet and private render script). Reproduce the synthetic viewer screenshots using python capture_demo_video.py. The private Analyst replay verification requires the existing local receipt, not a new API request. Do not publish this directory wholesale.
 Preview SHA-256: FA8245B1475D3DB371F021D580190BCFCE83DD4383EE4E645B16213164D8F0DA
+
+## P75 interaction video
+The local replacement candidate contains 35.48 seconds of genuine Playwright browser interaction, slowed for readability, with English captions and explanatory slides. Final H.264 MP4: 87.416667 seconds, 1920x1080, caption-only. All browser operations used offline synthetic examples. The downloaded bundle passed replay. A separate slide presents the actual safe replay status from the existing private Analyst receipt; it is not footage of the original API request. No new provider requests, no credential or raw real-data disclosure. FFmpeg full decode passed; ten sampled decoded frames visually reviewed. The footer on reused introductory and closing slides still says preview. Final publication approval, logo/rights review and any desired narration remain pending.
+
+Artifacts: qa-local/video-p75/market-evidence-monitor-p75.mp4 and contact-sheet.jpg. The recording can be reproduced using python record_demo.py; rendering uses a private local script and P73 explanatory slides. Do not publish the QA directory wholesale.
+P75 MP4 SHA-256: EC6C03B0E59731B10D0D00922B064E23E8EA07F5FDBAB9A7C42FF95739D06261
