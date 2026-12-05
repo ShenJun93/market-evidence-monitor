@@ -1,0 +1,33 @@
+﻿import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {demoEntries} from './demo-workspace.mjs';
+const read=f=>readFile(new URL(f,import.meta.url),'utf8');
+const html=await read('./live.html'),model=await read('./workspace.mjs');
+const must=(s,a,b)=>{if(!s.includes(a))throw Error('Missing static build anchor: '+a.slice(0,60));return s.replace(a,b);};
+const entries=await demoEntries();
+let markup=html.split('<script type="module">')[0];
+const source=html.split('<script type="module">')[1];
+if(!source||!markup.includes('id="result"'))throw Error('Invalid workspace template');
+markup=must(markup,'<title>Market Evidence Monitor | Live investigation</title>','<title>Market Evidence Monitor | Synthetic demo</title>');
+markup=must(markup,'<meta name="viewport" content="width=device-width,initial-scale=1">','<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; connect-src &apos;none&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;">');
+markup=must(markup,'<a href="/demo">Open offline evidence demo</a>','<span class="muted">Standalone · no network requests</span>');
+markup=must(markup,'RESEARCH WORKSPACE / SOLANA','SYNTHETIC DEMONSTRATION / SOLANA');
+const start=markup.indexOf('<section class="panel capture-panel">'),end=markup.indexOf('</section>',start);
+if(start<0||end<0)throw Error('Missing capture panel');
+markup=markup.slice(0,start)+'<section class="panel capture-panel"><p class="eyebrow">01 / DEMONSTRATION</p><h2>Explore a research case</h2><p>All values are invented examples. This standalone viewer does not call market APIs. The full local application supports live CoinGecko and Solana capture.</p><button id="run" type="button" hidden disabled>Live capture unavailable</button><p id="status" role="status" aria-live="polite">Ready to explore.</p></section>'+markup.slice(end+10);
+const i=markup.indexOf('<label for="import-file">'),j=markup.indexOf('<div id="entries">',i);
+if(i<0||j<0)throw Error('Missing import controls');
+markup=markup.slice(0,i)+markup.slice(j);
+markup=must(markup,'Capture a mint or explore a verified synthetic case.','Explore a build-verified synthetic case.');
+markup=must(markup,'Up to 12 captures in this tab. Reloading clears them.','Four synthetic observations. Select an entry to inspect its evidence.');
+markup=must(markup,'Local receipt replay passed. This checks consistency, not independent provider authenticity.','Example receipt replay passed during the build. This checks consistency, not independent provider authenticity.');
+const head=source.slice(source.indexOf('const el=id'),source.indexOf("el('import-file').addEventListener"));
+const downloads=source.slice(source.indexOf("el('download').addEventListener"),source.indexOf('</script>'));
+if(!head.startsWith('const el=id')||!downloads.startsWith("el('download')"))throw Error('Missing script anchors');
+const json=JSON.stringify(entries).replace(/</g,'\\u003c');
+const js=model.replace(/\bexport function/g,'function')+'\n'+head+'\n'+
+ 'const examples='+json+';\n'+
+ "el('load-demo').addEventListener('click',()=>{entries=[];let selected;for(const item of examples){const a=insertObservation(entries,item);entries=a.entries;selected=a.selected;}showCapture(selected);drawHistory();el('run').disabled=false;el('status').textContent='Synthetic demo loaded. Build replay PASS.';});\n"+downloads;
+if(/\bfetch\s*\(|COINGECKO_API_KEY|pro-api\.coingecko\.com/.test(js))throw Error('Unexpected live dependency');
+await mkdir(new URL('./public-demo/',import.meta.url),{recursive:true});
+await writeFile(new URL('./public-demo/index.html',import.meta.url),markup+'<script>'+js+'</script></body></html>','utf8');
+console.log('Standalone demo generated from validated synthetic fixtures');

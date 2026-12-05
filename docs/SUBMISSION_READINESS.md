@@ -1,0 +1,23 @@
+﻿# Submission readiness — P72
+
+Track: Analytics, Data & Media. Official listing: https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data
+
+## Required package
+- [x] Working local build; no wallet required.
+- [x] Node 24 setup, .env.example, meaningful CoinGecko / Solana integration documented.
+- [x] Real Analyst CLI capture and local replay (P70); private receipt not published.
+- [x] Scoped four-token public-provider follow-up: 4/4 supply, mint and liquidity bundles, zero HTTP 429 in that run (P69). Small convenience cohort; not proof of universal coverage.
+- [x] Standalone interactive synthetic demo and two synthetic screenshots.
+- [ ] Review grant-specific permissions, attribution and licensing before publication.
+- [ ] Public GitHub URL, hosted demo URL, video <=3 minutes accessible by link.
+- [ ] Final eligibility/deadline and submission fields verified at submission time.
+
+## Video storyboard — target 150 seconds (not recorded)
+0–20s: Problem: a research analyst needs to distinguish an observed discrepancy from a proven provider error.
+20–55s: Open synthetic viewer, clearly label it, select token A and inspect three supply observations.
+55–80s: Show same-slot mint check and scope of token B liquidity sample.
+80–105s: Download synthetic Evidence Card and investigation bundle; explain exact arithmetic and replay limits.
+105–130s: Explain real local Analyst capture and Solana RPC integration. Use only disclosure-approved evidence; no key, raw responses or fabricated live recording.
+130–150s: Reproduce from README, explain who benefits, and close with source links and remaining limits.
+
+No claim of independent validation by users or of top-three probability. Demo replays its examples at build time, not against live market data. This file is a local release checklist; not submission approval.

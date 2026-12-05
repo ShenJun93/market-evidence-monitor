@@ -34,3 +34,21 @@ P68 scope: Mint Evidence supports original SPL Token and Token-2022 with only me
 P70: the user completed the hidden-input local launcher successfully. The resulting private Analyst receipt passed CLI replay, bundle verification and browser import, attribution, and limited Evidence Card download with external browser requests blocked. No API key was persisted for reuse. Live Analyst capture through the browser and long-tail coverage on Analyst remain untested. No raw data or credential is included in tracked files.
 
 P71: redesigned responsive workspace and one-click local synthetic demo. The demo loads four validated example receipts, including a three-observation history and separate mint/pool contexts. It makes no upstream requests and never evicts existing session observations to load examples. Run python demo_qa.py for browser verification at 320, 390, 768, 1024 and 1440 px. The demo is not a live market claim. The localhost server remains local-only; no public deployment approval.
+
+## How CoinGecko API is used
+
+The local workspace compares CoinGecko Analyst onchain token supply observations (server-side key) or public GeckoTerminal observations with finalized Solana supply. Provider timestamps and equivalence of supply definitions are not established. The public-only liquidity context describes one returned page, not market-wide liquidity. No provider error is inferred solely from a difference. Analyst CLI authentication and receipt replay passed locally; browser-based Analyst live capture is not yet tested.
+
+## How Solana is used
+
+Read-only finalized getTokenSupply and getAccountInfo requests provide exact supply amounts, mint account metadata, and slot alignment. Original SPL Token and metadata-only Token-2022 mints are supported; unknown extensions are excluded. Same-slot internal consistency is not independent corroboration. No wallet or transaction is necessary.
+
+## Standalone demonstration
+
+Run node build-public-demo.mjs and open public-demo/index.html. This is an interactive static viewer with four invented examples, generated only from verified synthetic fixtures. No backend, API key, live capture, or upstream requests. Replay occurs during the build; download and replay bundles locally for further verification. The full working local application remains available via node live-server.mjs. Run python public_demo_qa.py for offline browser checks.
+
+![Desktop synthetic demonstration](docs/screenshots/synthetic-desktop.png)
+
+![Mobile synthetic demonstration](docs/screenshots/synthetic-mobile.png)
+
+See docs/SUBMISSION_READINESS.md for the outstanding publication gates and video storyboard.
