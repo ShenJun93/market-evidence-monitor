@@ -29,12 +29,12 @@ try:
             page.locator('#import-file').set_input_files(str(root/'synthetic-supply-a3.json'))
             expect(page.locator('#import-status')).to_have_text('Imported. Replay PASS.')
             page.get_by_text('Evidence Card — research summary',exact=True).click()
-            expect(page.locator('#evidence-card')).to_contain_text('SYNTHETIC EXAMPLE')
-            expect(page.locator('#evidence-card')).to_contain_text('-20.000000 token units')
+            expect(page.locator('#card-readable')).to_contain_text('SYNTHETIC EXAMPLE')
+            expect(page.locator('#card-readable')).to_contain_text('-20.000000 token units')
             with page.expect_download() as dl:
                 page.get_by_role('button',name='Download research card').click()
             downloaded=Path(dl.value.path()).read_text(encoding='utf-8')
-            assert downloaded==page.locator('#evidence-card').inner_text() or downloaded.strip()==page.locator('#evidence-card').inner_text().strip()
+            assert downloaded==page.locator('#evidence-card').text_content() or downloaded.strip()==page.locator('#evidence-card').text_content().strip()
             assert '{"result":' not in downloaded
             assert page.evaluate('document.documentElement.scrollWidth-innerWidth')<=1
             assert not errors,errors

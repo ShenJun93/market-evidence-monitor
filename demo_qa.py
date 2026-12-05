@@ -42,8 +42,8 @@ try:
                 page.screenshot(path=str(out/f'workspace-demo-{width}.png'),full_page=True)
                 page.locator('#entries button').nth(1).click()
                 expect(page.locator('#pool-chart .chart-row')).to_have_count(2)
-                page.locator('#card-details summary').click()
-                expect(page.locator('#evidence-card')).to_contain_text('SYNTHETIC EXAMPLE')
+                page.locator('#card-details > summary').click()
+                expect(page.locator('#card-readable')).to_contain_text('SYNTHETIC EXAMPLE')
                 with page.expect_download() as dl:
                     page.locator('#card-download').click()
                 assert 'SYNTHETIC EXAMPLE' in Path(dl.value.path()).read_text(encoding='utf-8')

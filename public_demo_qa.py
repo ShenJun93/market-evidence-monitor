@@ -26,7 +26,7 @@ with sync_playwright() as p:
             if width in [390,1440]: page.screenshot(path=str(out/f'public-demo-{width}.png'),full_page=True)
             page.locator('#entries button').nth(1).click()
             expect(page.locator('#pool-chart .chart-row')).to_have_count(2)
-            page.locator('#card-details summary').click()
+            page.locator('#card-details > summary').click()
             with page.expect_download() as d:
                 page.locator('#card-download').click()
             assert 'SYNTHETIC EXAMPLE' in Path(d.value.path()).read_text(encoding='utf-8')

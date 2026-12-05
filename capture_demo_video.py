@@ -32,7 +32,7 @@ with sync_playwright() as p:
         page.locator('#pool-chart').scroll_into_view_if_needed()
         snap('05-liquidity')
         page.locator('#card-details summary').click()
-        page.locator('#evidence-card').scroll_into_view_if_needed()
+        page.locator('#card-readable').scroll_into_view_if_needed()
         snap('06-card')
         with page.expect_download() as dl: page.locator('#card-download').click()
         card=Path(dl.value.path()).read_text(encoding='utf8')

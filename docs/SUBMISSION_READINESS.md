@@ -31,3 +31,6 @@ Publication preflight: see PUBLICATION_GATE.md. Gitleaks history scan, fixture r
 
 ## P75 update
 Interaction video candidate rendered and verified locally (87.42 seconds). See DEMO_NARRATIVE.md. No upload or submission; licensing/attribution and public links are outstanding.
+
+## P76 update
+Readable Evidence Card with exact export text retained. 121 unit tests passed; static and local demo five-width suites passed, plus synthetic and private Analyst card import/export with network blocked. Seven fixtures regenerated and two-file stage rebuilt. Initial QA locator ambiguity after nested details resolved. Official logo unavailable from Brand Kit; no claim of full attribution compliance. P75 video and README images represent the earlier UI; refresh visual assets before final publication. No public changes.

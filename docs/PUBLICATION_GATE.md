@@ -26,3 +26,5 @@ References:
 
 P74 stage SHA-256: 3912fc0ed86bea468bdc736084d188139dbe06919460f49c007d50eb6297a539.
 No public repository, Pages deployment, video upload or submission created.
+
+P76 update: official attribution guide rechecked. Official Brand Kit download could not be retrieved; no unverified logo added. Live on-chain text attribution now uses source-appropriate wording and links. Evidence Card includes retrieval-gap caveat and explicit liquidity-source attribution. Logo compliance and grant-specific rights remain open. New standalone artifact SHA-256: 1e48716b99e4771b1242cdb0ecdcea546f0158d8bddcbcccb022321127f27fbe. Old P74 hash is historical only.
