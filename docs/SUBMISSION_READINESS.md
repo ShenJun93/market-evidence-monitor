@@ -25,3 +25,6 @@ No claim of independent validation by users or of top-three probability. Demo re
 ## P73 update
 
 See DEMO_NARRATIVE.md. The local 106-second captioned preview passed render, decode and contact-sheet review. A final video still needs approval and accessible hosting. No publication, external upload or submission has occurred. The grant-specific terms and attribution treatment for any real-data public display remain unresolved; synthetic-only output is deliberately separate.
+
+## P74 update
+Publication preflight: see PUBLICATION_GATE.md. Gitleaks history scan, fixture regeneration, deterministic standalone artifact and two-file Pages staging passed locally. Owner license decision and grant-specific attribution/data rights still pending. No publication. Video preview remains a still-frame walkthrough.
