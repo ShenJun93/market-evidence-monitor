@@ -3,7 +3,13 @@
 }
 export function compareCaptures(a,b){
  if(!comparable(a,b))return null;
- return {change:(BigInt(b.result.deltaAtomic)-BigInt(a.result.deltaAtomic)).toString(),decimals:b.result.decimals,elapsedMs:Date.parse(b.capturedAt)-Date.parse(a.capturedAt)};
+ const elapsedMs=Date.parse(b.capturedAt)-Date.parse(a.capturedAt),decimals=b.result.decimals;
+ if(!Number.isFinite(elapsedMs)||elapsedMs<=0||!Number.isSafeInteger(a.r.slot)||!Number.isSafeInteger(b.r.slot)||b.r.slot<a.r.slot)return null;
+ const normalized=x=>BigInt(x.amount)*10n**BigInt(decimals-x.decimals);
+ const rpcChange=normalized(b.r)-normalized(a.r),marketChange=normalized(b.g)-normalized(a.g);
+ const change=BigInt(b.result.deltaAtomic)-BigInt(a.result.deltaAtomic);
+ if(rpcChange-marketChange!==change)return null;
+ return {change:change.toString(),decimals,elapsedMs,rpcChange:rpcChange.toString(),marketChange:marketChange.toString()};
 }
 export function addCapture(entries,x,limit=12){
  if(!Number.isInteger(limit)||limit<1)throw Error('Invalid history limit');

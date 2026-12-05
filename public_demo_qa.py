@@ -20,6 +20,8 @@ with sync_playwright() as p:
             expect(page.locator('#status')).to_have_text('Synthetic demo loaded. Build replay PASS.')
             expect(page.locator('#count')).to_have_text('4')
             expect(page.locator('#history-chart .chart-row')).to_have_count(3)
+            expect(page.locator('#comparison')).to_contain_text('RPC supply change: -10.000000; reported supply change: 90.000000')
+            expect(page.locator('#comparison')).to_contain_text('Arithmetic decomposition only; not causal attribution')
             expect(page.locator('#provenance')).to_contain_text('SYNTHETIC DEMO')
             expect(page.locator('#mint-result')).to_contain_text('same slot consistent')
             assert page.evaluate('document.documentElement.scrollWidth-innerWidth')<=1
