@@ -3,16 +3,22 @@ import {isDeepStrictEqual as eq} from 'node:util';
 import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {rpcObservation,atomic} from './pipeline.mjs';
-import {NATIVE} from './replay.mjs';
+import {NATIVE} from './replay.mjs';import {EvidenceFailure} from './provider-budget.mjs';
 const endpoint='https://api.mainnet-beta.solana.com';
 const address=s=>typeof s==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
 const program='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const program2022='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function parseMint(raw,mint){
  const slot=raw?.result?.context?.slot,v=raw?.result?.value,p=v?.data?.parsed,i=p?.info;
- if(!address(mint)||!Number.isSafeInteger(slot)||slot<0||v?.owner!==program||v?.executable!==false||v?.data?.program!=='spl-token'||p?.type!=='mint'||i?.isInitialized!==true)throw Error('Unsupported or invalid SPL mint account');
+ if(!v)throw new EvidenceFailure('invalid_response','Missing mint account');
+ if(![program,program2022].includes(v.owner))throw new EvidenceFailure('unsupported_program','Unsupported or invalid SPL mint account');
+ const is2022=v.owner===program2022;
+ if(!address(mint)||!Number.isSafeInteger(slot)||slot<0||v.executable!==false||v.data?.program!==(is2022?'spl-token-2022':'spl-token')||p?.type!=='mint'||i?.isInitialized!==true)throw new EvidenceFailure('invalid_response','Unsupported or invalid SPL mint account');
+ const extensions=i.extensions??[];
+ if(!Array.isArray(extensions)||extensions.some(e=>!e||!['metadataPointer','tokenMetadata'].includes(e.extension))||(!is2022&&extensions.length))throw new EvidenceFailure('unsupported_extensions','Unsupported mint extensions');
  if(!Number.isInteger(i.decimals)||i.decimals<0||i.decimals>255||![i.mintAuthority,i.freezeAuthority].every(a=>a===null||address(a)))throw Error('Invalid mint metadata');
- return {mint,slot,program,decimals:i.decimals,amount:atomic(i.supply),mintAuthority:i.mintAuthority,freezeAuthority:i.freezeAuthority};
+ return {mint,slot,program:v.owner,...(is2022?{extensions:extensions.map(e=>e.extension)}:{}),decimals:i.decimals,amount:atomic(i.supply),mintAuthority:i.mintAuthority,freezeAuthority:i.freezeAuthority};
 }
 export function evaluateMint(a,b){
  if(a.mint!==b.mint)return {status:'identity_mismatch'};
@@ -22,6 +28,7 @@ export function evaluateMint(a,b){
 }
 export function requests(mint){return [{jsonrpc:'2.0',id:1,method:'getAccountInfo',params:[mint,{encoding:'jsonParsed',commitment:'finalized'}]},{jsonrpc:'2.0',id:2,method:'getTokenSupply',params:[mint,{commitment:'finalized'}]}];}
 export function derive(raw,mint,receivedAt){
+ if(Array.isArray(raw)&&raw.some(x=>x?.error?.code===429))throw new EvidenceFailure('rate_limited','RPC batch rate limited');
  if(!Array.isArray(raw)||raw.length!==2||raw.filter(x=>x.id===1).length!==1||raw.filter(x=>x.id===2).length!==1)throw Error('Invalid RPC batch');
  const account=parseMint(raw.find(x=>x.id===1),mint),supply=rpcObservation(raw.find(x=>x.id===2),mint,receivedAt);
  if(!Number.isInteger(supply.decimals)||supply.decimals<0||supply.decimals>255)throw Error('Invalid supply decimals');

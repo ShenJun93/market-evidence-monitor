@@ -5,6 +5,7 @@ import {verifyMint} from './mint-evidence.mjs';
 import {verifyPools} from './pool-evidence.mjs';
 import {validMint} from './live-capture.mjs';
 import {isDeepStrictEqual as eq} from 'node:util';
+import {failureCodes} from './provider-budget.mjs';
 const check=(v,m)=>{if(!v)throw Error(m)};
 export function verifyBundle(input){
  try{
@@ -17,7 +18,7 @@ export function verifyBundle(input){
  let context;
  if(c!=null){
    check(c.mint===receipt.r.mint,'Context mint mismatch');
-   const read=(x,fn)=>{check(x&&['captured','unavailable'].includes(x.status),'Invalid context status');if(x.status==='unavailable'){check(!('receipt' in x),'Unexpected unavailable receipt');return {status:'unavailable'};}check(x.receipt?.mint===receipt.r.mint&&(x.receipt.synthetic===true)===(receipt.synthetic===true)&&fn(x.receipt),'Context replay failed');return {status:'captured',receipt:x.receipt};};
+   const read=(x,fn)=>{check(x&&['captured','unavailable'].includes(x.status),'Invalid context status');if(x.status==='unavailable'){check(!('receipt' in x),'Unexpected unavailable receipt');check(x.reason===undefined||failureCodes.includes(x.reason),'Invalid unavailable reason');return {status:'unavailable',...(x.reason!==undefined?{reason:x.reason}:{})};}check(x.receipt?.mint===receipt.r.mint&&(x.receipt.synthetic===true)===(receipt.synthetic===true)&&fn(x.receipt),'Context replay failed');return {status:'captured',receipt:x.receipt};};
    const mintEvidence=read(c.mintEvidence,verifyMint),poolEvidence=read(c.poolEvidence,verifyPools);
    const alignment=mintEvidence.status==='captured'?(mintEvidence.receipt.result.account.slot===receipt.r.slot&&mintEvidence.receipt.result.supply.slot===receipt.r.slot?'same_rpc_slot':'not_established'):'unavailable';
    context={mint:receipt.r.mint,mintEvidence,poolEvidence,alignment,conclusion:'cause_unresolved'};

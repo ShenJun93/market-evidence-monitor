@@ -3,12 +3,12 @@ import {writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {analystToken} from './analyst.mjs';
 import {rpcObservation} from './pipeline.mjs';
-import {evaluate,verify} from './replay.mjs';
+import {evaluate,verify} from './replay.mjs';import {EvidenceFailure,checkHTTP} from './provider-budget.mjs';
 function parseResponse(raw){try{return JSON.parse(raw);}catch{throw Error('Invalid RPC JSON');}}
 export async function captureAnalyst(mint,{key=process.env.COINGECKO_API_KEY,fetchImpl=fetch,now=Date.now}={}){
   if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint))throw Error('Invalid Solana mint');
   if(typeof key!=='string'||!key.trim())throw Error('COINGECKO_API_KEY missing');
-  const rpcTask=async()=>{let res;try{res=await fetchImpl('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTokenSupply',params:[mint,{commitment:'finalized'}]}),redirect:'error',signal:AbortSignal.timeout(10000)});}catch{throw Error('RPC request failed');}if(!res.ok)throw Error('RPC HTTP '+res.status);let raw;try{raw=await res.text();}catch{throw Error('RPC response read failed');}if(raw.includes(key))throw Error('Credential detected in response');return {raw,receivedAt:now(),sha256:createHash('sha256').update(raw).digest('hex')};};
+  const rpcTask=async()=>{let res;try{res=await fetchImpl('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTokenSupply',params:[mint,{commitment:'finalized'}]}),redirect:'error',signal:AbortSignal.timeout(10000)});}catch(e){if(e instanceof EvidenceFailure)throw new EvidenceFailure(e.code,'RPC request failed');throw Error('RPC request failed');}checkHTTP(res,'RPC');let raw;try{raw=await res.text();}catch{throw Error('RPC response read failed');}if(raw.includes(key))throw Error('Credential detected in response');return {raw,receivedAt:now(),sha256:createHash('sha256').update(raw).digest('hex')};};
   const [rpc,market]=await Promise.all([rpcTask(),analystToken(mint,{key,fetchImpl,now})]);
   const r=rpcObservation(parseResponse(rpc.raw),mint,rpc.receivedAt),g=market.observation,t=now();
   const x={capturedAt:new Date(t).toISOString(),r,g,result:evaluate(r,g,t),raw:{rpc,gecko:market.evidence}};
