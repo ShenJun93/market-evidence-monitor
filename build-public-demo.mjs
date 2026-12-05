@@ -4,7 +4,7 @@ const read=async f=>(await readFile(new URL(f,import.meta.url),'utf8')).replace(
 const html=await read('./live.html'),model=await read('./workspace.mjs');
 const must=(s,a,b)=>{if(!s.includes(a))throw Error('Missing static build anchor: '+a.slice(0,60));return s.replace(a,b);};
 const entries=await demoEntries();
-let markup=html.split('<script type="module">')[0];
+let markup=html.split('<script type="module">')[0].replace(/ src="data:image\/png;base64,[A-Za-z0-9+/=]+"/g,'');
 const source=html.split('<script type="module">')[1];
 if(!source||!markup.includes('id="result"'))throw Error('Invalid workspace template');
 markup=must(markup,'<title>Market Evidence Monitor | Live investigation</title>','<title>Market Evidence Monitor | Synthetic demo</title>');

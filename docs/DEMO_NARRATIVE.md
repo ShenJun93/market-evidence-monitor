@@ -34,3 +34,9 @@ The local replacement candidate contains 35.48 seconds of genuine Playwright bro
 
 Artifacts: qa-local/video-p75/market-evidence-monitor-p75.mp4 and contact-sheet.jpg. The recording can be reproduced using python record_demo.py; rendering uses a private local script and P73 explanatory slides. Do not publish the QA directory wholesale.
 P75 MP4 SHA-256: EC6C03B0E59731B10D0D00922B064E23E8EA07F5FDBAB9A7C42FF95739D06261
+
+## P78 release video candidate
+Refreshed actual offline browser recording (35.56 seconds source), current Evidence Card and arithmetic decomposition, and revised explanatory slides. H.264 1920x1080, 104.666667 seconds, English captions, no narration. Downloaded synthetic bundle replay passed; existing private Analyst receipt replay status included as a separate explicitly labeled result, not footage of a live request. No new API request. Full decode passed; twelve sampled decoded frames visually reviewed. All slides except the real-integration status use synthetic workflow or explain verified internal test results, not real provider quantities.
+Private local file: qa-local/video-p78/market-evidence-monitor-p78.mp4
+SHA-256: b67d61628a6ce2c27f7ecde00a5fb7809be7147870e2111471527bc22bd60b03
+Recording script: record_release_demo.py. Local rendering materials are ignored. Supersedes P75 candidate for review; not uploaded.
