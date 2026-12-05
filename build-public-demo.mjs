@@ -29,5 +29,5 @@ const js=model.replace(/\bexport function/g,'function')+'\n'+head+'\n'+
  "el('load-demo').addEventListener('click',()=>{entries=[];let selected;for(const item of examples){const a=insertObservation(entries,item);entries=a.entries;selected=a.selected;}showCapture(selected);drawHistory();el('run').disabled=false;el('status').textContent='Synthetic demo loaded. Build replay PASS.';});\n"+downloads;
 if(/\bfetch\s*\(|COINGECKO_API_KEY|pro-api\.coingecko\.com/.test(js))throw Error('Unexpected live dependency');
 await mkdir(new URL('./public-demo/',import.meta.url),{recursive:true});
-await writeFile(new URL('./public-demo/index.html',import.meta.url),markup+'<script>'+js+'</script></body></html>','utf8');
+await writeFile(new URL('./public-demo/index.html',import.meta.url),markup+'<script>'+js+'</script></body></html>\n<!--\n'+(await read('./LICENSE')).trim()+'\n-->\n','utf8');
 console.log('Standalone demo generated from validated synthetic fixtures');
