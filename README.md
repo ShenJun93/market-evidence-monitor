@@ -1,6 +1,8 @@
-﻿# Market Evidence Monitor — local release candidate
+﻿# Market Evidence Monitor
 
-Research workspace for inspecting Solana supply observations and scoped market evidence. Local replay checks consistency, not independent provider authenticity. No trading recommendation.
+A research workspace for checking Solana supply-related claims before publishing them. Compare finalized mint supply with reported market supply, isolate arithmetic changes by source, inspect evidence scope, and export a replayable research case. Local replay checks consistency, not independent provider authenticity. No trading recommendation.
+
+[Open the interactive synthetic demo](https://shenjun93.github.io/market-evidence-monitor/) — no key, wallet, or live provider requests. For actual market observations, run the local capture application below.
 
 ## Setup
 
@@ -23,7 +25,7 @@ Fixture generator: node generate-synthetic.mjs (requires the seven fixture filen
 
 ## Release status
 
-Source derived from private research checkpoint 5670c3d without its Git history or raw API fixtures. Public publishing is NOT approved by this local checkpoint. Confirm applicable API terms, grant-specific data rights, attribution, dependency/license review, and remaining grant-specific release requirements first. The localhost server is not hardened for public deployment. Do not publish generated live QA artifacts, captured raw receipts or secrets.
+Source derived from private research checkpoint 5670c3d without its Git history or raw API fixtures. The original code and synthetic viewer were published with owner approval in P79. Actual API responses remain private. Confirm applicable grant-specific data rights before sharing real-data reports or fixtures. The localhost server is not hardened for public deployment. Do not publish generated live QA artifacts, captured raw receipts or secrets.
 
 References: https://www.coingecko.com/en/api_terms ; https://brand.coingecko.com/resources/attribution-guide ; https://www.geckoterminal.com/terms-conditions
 
