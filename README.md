@@ -26,3 +26,5 @@ Fixture generator: node generate-synthetic.mjs (requires the seven fixture filen
 Source derived from private research checkpoint 5670c3d without its Git history or raw API fixtures. Public publishing is NOT approved by this local checkpoint. Confirm applicable API terms, grant-specific data rights, attribution, dependency/license review, and Analyst live entitlement first. The localhost server is not hardened for public deployment. Do not publish generated live QA artifacts, captured raw receipts or secrets.
 
 References: https://www.coingecko.com/en/api_terms ; https://brand.coingecko.com/resources/attribution-guide ; https://www.geckoterminal.com/terms-conditions
+
+Evidence Card: after a successful capture or local import, open the research summary and download a limited text card. It includes the exact observed delta, mint, source attribution, capture time, slot, scope, caveats and receipt hash references, not raw API responses. Synthetic cards are explicitly labeled; actual-data cards remain local research only until sharing rights are confirmed. Run python card_qa.py for an isolated synthetic import/export browser test.
